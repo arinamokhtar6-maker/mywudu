@@ -24,7 +24,7 @@ const store={
     try{localStorage.setItem('mywudu.'+k,JSON.stringify(v));}catch(e){}
   }
 };
-const state={score:0,q:[],latihan:false,muted:store.get('muted',false),badges:store.get('badges',{}),best:store.get('bestKuiz',0),siap:store.get('siap',{}),attempt:{}};
+const state={nama:store.get('nama',''),score:0,q:[],latihan:false,muted:store.get('muted',false),badges:store.get('badges',{}),best:store.get('bestKuiz',0),siap:store.get('siap',{}),attempt:{}};
 
 /* ================= audio ================= */
 let ac=null;
@@ -71,7 +71,7 @@ const SUARA_FAIL = {
   objektif: () => 'audio/suara/objektif.wav'
 };
 /* skrin yang main rakaman sendiri bila dibuka */
-const SUARA_AUTO=['tayhub','taymaksud','taysyarat','aktiviti','padan','salah','susun'];
+const SUARA_AUTO=['intro','objektif','tayhub','taymaksud','taysyarat','aktiviti','padan','salah','susun'];
 let rakaman=null;
 /* main rakaman untuk butang speaker. Tekan sekali lagi semasa bermain = berhenti */
 function speak(text,btn){
@@ -263,7 +263,7 @@ const BADGES=[
   {k:'tayamum',m:'🏜️',n:'Bijak Tayamum',d:'Lihat maksud, syarat dan video tayamum'},
   {k:'kuiz',m:'🏅',n:'Bintang Kuiz',d:'Lulus kuiz dengan sekurang-kurangnya 7/10'},
   {k:'pantas',m:'⚡',n:'Si Pantas',d:'Selesaikan satu permainan dalam 30 saat'},
-  {k:'juara',m:'🏆',n:'Juara Wudu’',d:'Dapat bintang penuh dalam kuiz'}
+  {k:'juara',m:'🏆',n:'Juara Wudu’',d:'Dapat bintang penuh dalam kuiz'},   {k:'rumah',m:'🏡',n:'Wudu’ di Rumah',d:'Siapkan Cabaran Wudu’ di Rumah (10 langkah)'}
 ];
 
 /* ================= helpers ================= */
@@ -368,7 +368,7 @@ SC.menu=()=>`
   <button class="tile mb in" style="--d:5;left:762px;top:404px;background:#0B4F7A" data-go="belajar"><span style="font-size:28px;line-height:1.05;margin-top:-10px">Mari Belajar<br>Wudu' !</span><span class="ic" style="font-size:50px">📚</span></button>
   <button class="tile in" style="--d:6;left:1087px;top:404px;background:#7A6600" data-go="vpilih"><span style="font-size:28px;line-height:1.1;margin-top:-6px">Tonton Video<br>Wudu’</span><span class="ic" style="font-size:50px">🎞️</span></button>
   <button class="tile in" style="--d:7;left:438px;top:596px;background:#CC4C02" data-go="kuiz"><span style="font-size:28px;line-height:1.1;margin-top:-6px">Kuiz Tentang<br>Wudu’</span><span class="ic" style="font-size:50px">❓</span></button>
-  <button class="tile in" style="--d:8;left:762px;top:602px;background:#F0B92B" data-go="aktiviti"><span style="font-size:24px;line-height:1.1;margin-top:-8px">Uji Pengetahuan<br>Tentang Wudu’</span><span class="ic" style="font-size:50px">🧩</span></button>
+  <button class="tile in" style="--d:8;left:762px;top:596px;background:#F0B92B" data-go="aktiviti"><span style="font-size:26px;line-height:1.1;margin-top:-6px">Uji Pengetahuan<br>Tentang Wudu’</span><span class="ic" style="font-size:50px">🧩</span></button>
   <!-- butang khas Tayamum, di sebelah Aktiviti -->
   <button class="tile tay in" style="--d:9;left:1087px;top:596px" data-go="tayhub" aria-label="Tak boleh berwudu’? Marilah Bertayamum!">
     ${debu(70)}<span class="t2">Tak boleh berwudu’?</span><span class="t1">Marilah<br>Bertayamum!!</span></button>
@@ -393,7 +393,7 @@ SC.intro=()=>lavender('Selamat Datang ke MYWUDU’! 🌈💧',
 SC.objektif=()=>lavender('🎯 Objektif Pembelajaran',
   `<div class="intro-isi"><p class="kecil">Pada akhir pembelajaran ini, pengguna dapat:</p>
   <ol class="obj-list"><li>Mengenal pasti langkah-langkah wudu’ dan niatnya mengikut urutan yang betul.</li><li>Menjalankan wudu’ dengan betul.</li><li>Mengenali asas tayamum.</li></ol></div>`,
-  ['intro','◀ Pengenalan'],['belajar','Jom Belajar ▶'],'Pada akhir pembelajaran ini, pengguna dapat: satu, mengenal pasti langkah-langkah wudu’ dan niatnya mengikut urutan yang betul. Dua, menjalankan wudu’ dengan betul. Tiga, mengenali asas tayamum.');
+  ['intro','◀ Pengenalan'],['warmup','Jom Ingat ▶'],'Pada akhir pembelajaran ini, pengguna dapat: satu, mengenal pasti langkah-langkah wudu’ dan niatnya mengikut urutan yang betul. Dua, menjalankan wudu’ dengan betul. Tiga, mengenali asas tayamum.');
 
 /* ---------- Mari Belajar Wudu': 6 bahagian. Tayamum ada butang khas di Menu Utama. ---------- */
 const BELAJAR=[
@@ -661,11 +661,56 @@ SC.taysyarat=()=>`<div class="abs" style="inset:0;background:#F6E7C8"></div>
   <button class="btnp b-back up" style="--d:8" data-go="tayhub">◀ Kembali ke Tayamum</button>
   <button class="btnp b-next up" style="--d:9" data-go="video" data-arg="tayamum">Video Tayamum ➜</button>`;
 SET.taysyarat=()=>{const tk=run;setTimeout(()=>{if(tk===run)speak('Ini syarat asas tayamum.');},600);tandaSiap('taysyarat');cekTay();};
-
+const TANYA={
+  warmup:{tajuk:'💡 Apa yang Kamu Tahu?',warna:'#8E6FD8',bg:'#E9E0FB',tamat:'belajar',s:[
+    {q:'Bila kita perlu berwudu’?',o:[['🕌','Sebelum solat'],['⚽','Sebelum bermain'],['📺','Sebelum menonton TV']],b:0,t:'Betul! Kita berwudu’ sebelum solat.'},
+    {q:'Apa yang kita baca sebelum mula berwudu’?',o:[['🌅','Selamat pagi'],['📖','Bismillah'],['🙏','Terima kasih']],b:1,t:'Betul! Kita mulakan dengan Bismillah.'},
+    {q:'Kalau tiada air, apa yang boleh kita buat?',o:[['🏜️','Bertayamum'],['🚫','Tidak solat'],['☔','Tunggu hujan']],b:0,t:'Betul! Kita boleh bertayamum.'}]},
+  senario:{tajuk:'🧭 Apa Kamu Akan Buat?',warna:'#2E8B6B',bg:'#D9F2E6',tamat:'aktiviti',s:[
+    {q:'Kamu mahu solat tetapi tiada air bersih. Apa kamu patut buat?',o:[['🏜️','Bertayamum'],['😴','Tidur sahaja'],['⏳','Tunggu esok']],b:0,t:'Betul! Tayamum menggantikan wudu’ apabila tiada air.'},
+    {q:'Selepas berwudu’, kamu pergi ke tandas. Apa kamu perlu buat sebelum solat?',o:[['🕌','Terus solat'],['🚿','Ambil wudu’ semula'],['🙌','Basuh tangan sahaja']],b:1,t:'Betul! Buang air membatalkan wudu’, jadi kita ambil wudu’ semula.'},
+    {q:'Ketika berwudu’, selepas Bismillah, apa kita basuh dahulu?',o:[['🦶','Kaki'],['💆','Kepala'],['🤲','Tangan']],b:2,t:'Betul! Selepas Bismillah, kita basuh tangan dahulu.'}]}
+};
+function tanyaScr(k,i){const T=TANYA[k],q=T.s[i],P=[[82,352],[746,352],[414,552]];
+  return `<div class="abs" style="inset:0;background:${T.bg}"></div>
+  ${hbar(`${T.tajuk} ${i+1}/${T.s.length} `+pill('Tiada markah'),T.warna)}
+  <div class="wcard up" style="--d:1;left:44px;top:172px;width:1368px;height:160px;display:flex;align-items:center;justify-content:center;font:700 38px/1.2 var(--round);padding:0 60px 0 190px">
+    <div class="abs" style="left:76px;top:44px">${drop({w:76,mood:'think'})}</div>${q.q}</div>
+  ${q.o.map((o,j)=>`<button class="opt in" style="--d:${j+3};left:${P[j][0]}px;top:${P[j][1]}px" data-act="tny" data-k="${j}"><span class="oi">${o[0]}</span><span>${o[1]}</span></button>`).join('')}
+  <button class="btnp kecil up" style="--d:6;right:46px;top:752px;border-color:#1d2430;color:#1d2430" data-go="${T.tamat}">Langkau ➜</button>`;}
+SC.warmup=i=>tanyaScr('warmup',i||0);
+SC.senario=i=>tanyaScr('senario',i||0);
+SET.warmup=(el,i)=>{el.dataset.k='warmup';el.dataset.i=i||0;tandaSiap('warmup');};
+SET.senario=(el,i)=>{el.dataset.k='senario';el.dataset.i=i||0;};
+function jawabTanya(b){
+  const el=cur;if(el.dataset.done)return;el.dataset.done=1;
+  const k=+b.dataset.k,T=TANYA[el.dataset.k],i=+el.dataset.i,q=T.s[i],btns=[...el.querySelectorAll('.opt')];
+  btns.forEach(x=>x.disabled=true);btns[q.b].classList.add('ok','boing');
+  if(k===q.b){sfx.ok();feedback(el,'ok',q.t);}
+  else{sfx.bad();btns[k].classList.add('bad','shake');feedback(el,'info','Tidak mengapa! '+q.t.replace(/^Betul! /,'Jawapan betul: '));}
+  const tk=run,nama=el.dataset.k;
+  setTimeout(()=>{if(tk!==run)return;i+1<T.s.length?go(nama,i+1):go(T.tamat);},2800);
+}
+function cabaranItem(k,on){return `<button class="cek ${on?'on':''}" data-act="cek" data-k="${k}" aria-pressed="${!!on}"><span class="bx">${on?'✔':''}</span><span>${k+1}. ${STEPS[k].t}</span></button>`;}
+SC.cabaran=()=>{const c=store.get('cabaran',[]),n=STEPS.filter((_,k)=>c[k]).length;
+  return `<div class="abs" style="inset:0;background:#FFF4CC"></div>${hbar('🏡 Cabaran Wudu’ di Rumah','#F0B92B')}
+  <div class="card txtc up" style="--d:1;left:48px;top:172px;width:1361px;height:96px;font-size:25px;line-height:1.25;padding:0 40px">Berwudu’ bersama ibu bapa atau guru. Mereka tekan kotak apabila kamu membuat langkah itu dengan betul. 👨‍👩‍👧</div>
+  ${STEPS.map((_,k)=>`<div class="abs in" style="--d:${k%5+2};left:${k<5?60:740}px;top:${284+(k%5)*80}px">${cabaranItem(k,c[k])}</div>`).join('')}
+  <div class="abs" id="cn" style="left:0;right:0;top:686px;text-align:center;font:700 28px/1 var(--round);color:#8A6A2A">✔ ${n} / ${STEPS.length} langkah betul</div>
+  <button class="btnp b-back up" style="--d:8" data-go="aktiviti">◀ Kembali</button>
+  <button class="btnp kecil up" style="--d:8;left:590px;top:726px;border-color:#B85A1F;color:#B85A1F" data-act="cabaranReset">🔄 Mula semula</button>
+  <button class="btnp b-next up" style="--d:8" data-go="senario">Soalan Senario ▶</button>`;};
+function tekanCek(b){
+  const c=store.get('cabaran',[]),k=+b.dataset.k;c[k]=!c[k];store.set('cabaran',c);
+  b.classList.toggle('on',!!c[k]);b.setAttribute('aria-pressed',!!c[k]);b.querySelector('.bx').textContent=c[k]?'✔':'';
+  const n=STEPS.filter((_,j)=>c[j]).length;$('#cn').textContent=`✔ ${n} / ${STEPS.length} langkah betul`;
+  if(c[k])sfx.ok();
+  if(n===STEPS.length){confetti(80);sfx.win();unlock('rumah');}
+}
 SC.kuiz=()=>`<div class="abs" style="inset:0;background:#FFF4CC"></div>
   ${hbar('📝 Kuiz Wudu’','#FFB36B')}
   <div class="card in" style="--d:2;left:239px;top:222px;width:872px;height:297px;display:grid;place-items:center;text-align:center;font:700 33px/1.55 var(--round)">
-    <div>📝 ${SOALAN_KUIZ} soalan rawak setiap kali<br>⏱️ 30 saat untuk setiap soalan<br>⭐ Markah kamu dipaparkan di akhir kuiz</div></div>
+    <div>📝 ${SOALAN_KUIZ} soalan rawak setiap kali<br>⏱️ 30 saat untuk setiap soalan<br>⭐ Markah kamu dipaparkan di akhir kuiz</div></div> <input id="nama" class="abs in" style="--d:3;left:495px;top:535px;width:492px;height:48px;box-sizing:border-box;border:3px solid #B85A1F;border-radius:24px;text-align:center;font:600 26px var(--round)" maxlength="30" placeholder="Taip nama kamu di sini" value="${(state.nama||'').replace(/"/g,'&quot;')}" aria-label="Nama pelajar">
   <div class="abs in" style="--d:4;left:1050px;top:280px"><div class="bob">${drop({w:330,wave:true,style:'transform:scaleX(-1)'})}</div></div>
   <button class="btnp in" style="--d:5;left:495px;top:605px;width:492px;height:130px;border:3px solid #B85A1F;border-radius:30px;color:#1D2430;font-size:66px" data-act="startQuiz"><span class="pulse" style="display:inline-block">MULA KUIZ</span></button>
   <button class="btnp b-back up" style="--d:6" data-go="menu">🏠 Kembali ke Menu Utama</button>`;
@@ -799,8 +844,7 @@ SC.keputusan=()=>{
   return `<div class="abs" style="inset:0;background:#CFEDFD"></div>
   ${starField(70,10,0,420,330)}${starField(70,1000,400,446,330)}
   <div class="wcard in" style="--d:1;left:60px;top:110px;width:720px;height:440px;border-radius:36px;text-align:center;padding-top:34px">
-    <div style="font:700 52px/1 var(--round);color:var(--navy)">${pass?'Syabas !':'Cuba Lagi !'}</div>
-    <div style="font:700 56px/1.5 var(--arabic);color:var(--navy)">${pass?'مُمْتَاز!':'لَا بَأْسَ'}</div>
+<div style="font:700 52px/1 var(--round);color:var(--navy)">${pass?'Syabas':'Cuba Lagi'}${state.nama?', '+state.nama.replace(/[<>&"]/g,''):''} !</div>    <div style="font:700 56px/1.5 var(--arabic);color:var(--navy)">${pass?'مُمْتَاز!':'لَا بَأْسَ'}</div>
     <div style="font-size:46px;letter-spacing:8px">${[0,1,2,3,4].map(k=>`<span class="in" style="display:inline-block;--d:${k+4};color:${k<stars?'#FFC21A':'#9BB7CC'}">${k<stars?'★':'☆'}</span>`).join('')}</div>
     <div style="font:400 28px/1.4 var(--body);color:var(--navy)"><b style="font-weight:700;font-size:40px">${state.score} / ${MAX}</b><br>
       Tahap: <b style="color:${tahap.c}">${tahap.e} ${tahap.t}</b><br>
@@ -815,7 +859,7 @@ SC.keputusan=()=>{
       ${aktif?'<span style="font-size:22px">◀</span>':''}</div>`;}).join('')}</div>
   <div class="abs in" style="--d:9;left:300px;top:540px;display:flex;gap:10px;align-items:flex-end">
     <div class="${pass?'dance':'bob'}">${drop({w:150,mood:pass?'joy':'sad',wave:pass})}</div><div class="${pass?'dance d2':'bob'}">${drop({w:120,mood:pass?'joy':'happy',wave:true})}</div></div>
-  ${pass?`<button class="btnp up" style="--d:10;left:44px;top:720px;border-color:#22B0B5;color:#22B0B5;width:182px" data-act="startQuiz">MAIN LAGI</button>
+  ${pass?`<button class="btnp up" style="--d:10;left:44px;top:720px;border-color:#22B0B5;color:#22B0B5;width:182px" data-act="startQuiz">MAIN LAGI</button>   <button class="btnp kecil up" style="--d:10;left:690px;top:728px;border-color:#B85A1F;color:#B85A1F" data-go="cabaran">🏡 Cabaran Wudu’ di Rumah</button>
   <button class="btnp up" style="--d:11;left:1230px;top:705px;width:190px;height:98px;border-color:#FFC400;color:#FFB300;line-height:1.05" data-go="menu">MENU<br>UTAMA</button>`
   :`<button class="btnp up" style="--d:10;left:1150px;top:705px;width:270px;height:98px;border-color:#C2334D;color:#C2334D;line-height:1.05" data-act="startQuiz">🔁 ULANG<br>KUIZ</button>`}`;};
 SET.keputusan=()=>{const pass=state.score>=LULUS_MIN;
@@ -855,6 +899,7 @@ SC.aktiviti=()=>{const n=BADGES.filter(b=>state.badges[b.k]).length;
   ${AKTIVITI.map((a,k)=>`<button class="badge btn game in" style="--d:${k+2};left:${259+k*318}px;top:172px;background:${['#FFC7D9','#BFE6FF','#C9F2D6'][k]};border:5px solid ${['#E0527E','#2E8BC9','#1F8A4C'][k]}" data-act="latihan" data-arg="${a.go}"><span class="gnum" style="background:${['#E0527E','#2E8BC9','#1F8A4C'][k]}">${k+1}</span><span class="md">${a.m}</span><h3>${a.n}</h3><p>${a.d}</p><span class="jom" style="background:${['#E0527E','#2E8BC9','#1F8A4C'][k]}">▶ JOM MAIN!</span></button>`).join('')}
   <div class="card txtc up" style="--d:7;left:48px;top:530px;width:1361px;height:150px">Latihan kendiri: cuba seberapa banyak kali yang kamu mahu. Bintang latihan tidak dikira dalam markah Kuiz. 🌟</div>
   ${spkBtn('left:1304px;top:570px','Pilih aktiviti untuk berlatih. Kamu boleh cuba berulang kali. Bintang latihan tidak dikira dalam markah kuiz.')}
+  <button class="btnp up" style="--d:8;left:520px;top:714px;height:78px;border-color:#B85A1F;color:#B85A1F;font-size:30px" data-go="cabaran">🏡 Cabaran Wudu’ di Rumah ▶</button>
   <button class="btnp b-back up" style="--d:8" data-go="menu">🏠 Kembali ke Menu Utama</button>`;};
 function mulaLatihan(nama){
   state.latihan=true;state.score=0;state.attempt={};
@@ -864,7 +909,7 @@ SC.ganjaran=()=>{const n=BADGES.filter(b=>state.badges[b.k]).length,total=BADGES
   const msg=n===total?'Hebat! Kamu dapat semua lencana! 🎉':n?`Kamu ada ${n}/${total} lencana. Teruskan usaha! 💪`:'Belum ada lencana. Jom belajar dan main kuiz! ✨';
   return `<div class="abs" style="inset:0;background:#FFF4CC"></div>${starField(40,20,150,1400,40)}
   ${hbar('🏆 Lencana Saya','#F0B92B')}
-  ${BADGES.map((b,k)=>`<div class="badge in ${state.badges[b.k]?'':'lock'}" style="--d:${k+2};left:${46+k*228}px;top:172px;width:216px;padding:16px 12px">${state.badges[b.k]?'':'<span class="lk">🔒</span>'}<span class="md">${b.m}</span><h3>${b.n}</h3><p>${b.d}</p></div>`).join('')}
+  ${BADGES.map((b,k)=>`<div class="badge sempit in ${state.badges[b.k]?'':'lock'}" style="--d:${k+2};left:${46+k*196}px;top:172px;width:184px;padding:16px 10px"><span class="md">${b.m}</span><h3>${b.n}</h3><p>${b.d}</p></div>`).join('')}
   <div class="card txtc up" style="--d:7;left:48px;top:530px;width:1361px;height:150px;flex-direction:column;gap:6px">${msg}<span style="font:500 26px/1 var(--round);color:#8A6A2A">Markah terbaik kuiz: ${state.best} / ${MAX} ⭐</span></div>
   ${spkBtn('left:1304px;top:570px',msg)}
   <button class="btnp b-back up" style="--d:8" data-go="menu">🏠 Kembali ke Menu Utama</button>`;};
@@ -984,6 +1029,8 @@ const ACT={
   ans(b){answer(cur,curArg,+b.dataset.k);},
   pl(b){padanPick(cur,b,'L');},pr(b){padanPick(cur,b,'R');},
   chk(b){salahPick(cur,b);},
+    tny(b){jawabTanya(b);},cek(b){tekanCek(b);},
+  cabaranReset(){store.set('cabaran',[]);go('cabaran');},
   play(b){sfx.click();playVideo(b);},
   doaAudio(b){playDoa(b);},
   latihan(b){mulaLatihan(b.dataset.arg);},
